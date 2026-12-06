@@ -1,0 +1,46 @@
+# Acxon overlay for DeepSeek Harness: local Ollama only, no paid DeepSeek components.
+- id: llm-pi-ai
+  config:
+    providers:
+      acxon-local:
+        displayName: Acxon local (Ollama)
+        api: openai-completions
+        baseURL: http://127.0.0.1:11434/v1
+        headers:
+          Authorization: Bearer ollama
+        retryPolicy:
+          mode: normal
+          maxRetries: 1
+        models:
+          - id: acxon-qwen:32k
+            name: Qwen 3.5 9B (local, 32k context)
+            contextWindow: 32768
+            maxTokens: 2048
+
+- id: agent-default-model
+  config:
+    provider: acxon-local
+    model: acxon-qwen:32k
+
+- id: llm-deepseek
+  disabled: true
+- id: llm-deepseek-account
+  disabled: true
+- id: deepseek-llm-api-extensions
+  disabled: true
+- id: web-search-deepseek
+  disabled: true
+- id: session-log-deepseek
+  disabled: true
+- id: plugin-package-inventory-deepseek
+  disabled: true
+- id: session-telemetry-otel
+  disabled: true
+- id: session-title-llm
+  disabled: true
+- id: credentials
+  disabled: true
+- id: authorization
+  disabled: true
+- id: deepseek-account
+  disabled: true

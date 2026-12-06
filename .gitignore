@@ -1,0 +1,14 @@
+# Downloaded or created on the user's computer; never commit
+venv/
+tools/
+models/
+cache/
+data/
+output/
+__pycache__/
+*.pyc
+*.log
+.env
+.env.*
+*.key
+*.pem

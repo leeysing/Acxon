@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acxon</title>
+<link rel="icon" href="/static/acxon.ico">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <img src="/static/acxon.png" alt="" width="26" height="26">
+  <strong>Acxon</strong>
+  <span id="status" class="muted" data-t>连接中…</span>
+  <span class="grow"></span>
+  <label class="muted"><span data-t>项目</span> <input id="project" placeholder="未分类" data-t-ph size="12" list="projects"></label>
+  <datalist id="projects"></datalist>
+  <button id="monitorToggle" data-t>系统监视</button>
+  <button id="overlay" title="在屏幕角落显示一个置顶小窗" data-t-title data-t>桌面监视</button>
+  <button id="openFolder" data-t>作品文件夹</button>
+  <button id="settingsBtn" data-t>设置</button>
+  <button id="quit" data-t>退出</button>
+</header>
+<main>
+  <aside id="left">
+    <h2><span data-t>声音库</span> <span id="voiceCount" class="muted"></span></h2>
+    <div class="row filters">
+      <input id="voiceSearch" placeholder="搜索声音" data-t-ph>
+      <select id="voiceGender"><option value="" data-t>全部</option><option value="女" data-t>女</option><option value="男" data-t>男</option></select>
+    </div>
+    <div id="voices"></div>
+    <details id="importBox">
+      <summary data-t>导入真人录音</summary>
+      <form id="importForm">
+        <input type="file" name="file" accept=".wav,.mp3,.m4a,.flac,.ogg" required>
+        <input name="name" placeholder="声音名称" data-t-ph required>
+        <select name="gender"><option value="女" data-t>女</option><option value="男" data-t>男</option><option value="未填" data-t>未填</option></select>
+        <textarea name="transcript" rows="2" placeholder="录音里说的内容（可不填）" data-t-ph></textarea>
+        <label class="check"><input type="checkbox" name="consent" value="true" required> <span data-t>这是我本人或已获授权的声音</span></label>
+        <button class="primary" data-t>导入</button>
+      </form>
+    </details>
+  </aside>
+
+  <section id="chat">
+    <div id="messages"></div>
+    <form id="composer">
+      <div class="row">
+        <select id="backend"></select>
+        <label class="check"><input type="checkbox" id="auto" checked> <span data-t>自动生成（3 条以内）</span></label>
+        <label class="check"><input type="checkbox" id="speak"> <span data-t>朗读回复</span></label>
+        <span class="grow"></span>
+        <button type="button" id="newChat" data-t>新对话</button>
+      </div>
+      <div class="row">
+        <textarea id="input" rows="3" placeholder="例如：用知性旁白女声，开心地读：欢迎来到我的频道。（Enter 发送，Shift+Enter 换行）" data-t-ph></textarea>
+        <button class="primary" id="send" data-t>发送</button>
+      </div>
+      <div class="muted small"><span data-t>当前声音：</span><span id="current" data-t>未选择</span> · <span id="backendNote"></span></div>
+    </form>
+  </section>
+
+  <aside id="right">
+    <nav><button data-tab="manual" class="on" data-t>手动配音</button><button data-tab="script" data-t>剧本</button><button data-tab="works" data-t>作品</button></nav>
+    <div id="manual" class="tab">
+      <div class="muted small" data-t>不需要任何 AI 也能用。声音在左边选。</div>
+      <div id="emotions" class="chips"></div>
+      <input id="custom" placeholder="自定义语气（可选，建议用英文描述）" data-t-ph>
+      <textarea id="line" rows="7" placeholder="要念的台词（Ctrl+Enter 生成）" data-t-ph></textarea>
+      <div id="lineInfo" class="muted small"></div>
+      <label class="row small"><span data-t>语速</span> <input type="range" id="speed" min="0.8" max="1.25" step="0.05" value="1"> <span id="speedValue">1.00×</span></label>
+      <div class="row">
+        <label><span data-t>版本数</span> <select id="takes"><option>1</option><option>2</option><option>3</option></select></label>
+        <span class="grow"></span>
+        <button class="primary" id="generate" data-t>生成</button>
+      </div>
+      <h3 data-t>任务</h3>
+      <div id="queue"></div>
+    </div>
+    <div id="script" class="tab" hidden>
+      <div class="muted small"><span data-t>每行一句：</span><code data-t>角色（情绪）：台词</code><span data-t>。情绪可省略，也可以自己写。没写角色的行算作“旁白”。</span></div>
+      <textarea id="scriptText" rows="10" placeholder="旁白：夜色降临，整座城市安静了下来。&#10;小美（开心）：你终于回来了！&#10;阿强（哽咽）：对不起，让你等了这么久。" data-t-ph></textarea>
+      <div id="cast"></div>
+      <div class="row"><span id="scriptInfo" class="muted small"></span><span class="grow"></span><button class="primary" id="runScript" data-t>全部生成</button></div>
+    </div>
+    <div id="works" class="tab" hidden>
+      <div class="card" id="exportBox">
+        <div class="row wrap"><strong class="small" data-t>合并导出</strong><span id="picked" class="muted small" data-t>在下面勾选</span><span class="grow"></span>
+          <button type="button" class="small" id="pickScript" data-t>选本次剧本</button><button type="button" class="small" id="pickApproved" data-t>选已通过</button><button type="button" class="small" id="pickNone" data-t>清空</button></div>
+        <label class="row small"><span data-t>句间停顿</span> <input type="number" id="gap" min="0" max="5" step="0.1" value="0.5"> <span data-t>秒</span></label>
+        <label class="small"><span data-t>背景音乐（可选，说话时自动压低）</span><input type="file" id="music" accept=".wav,.mp3,.m4a,.flac,.ogg"></label>
+        <label class="row small"><span data-t>音乐音量</span> <input type="range" id="musicDb" min="-32" max="-6" step="1" value="-18"> <span id="musicDbValue">-18 dB</span></label>
+        <div class="row"><button type="button" class="primary" id="doExport" data-t>导出 MP3 / WAV / 字幕</button><button type="button" class="small" id="openExports" data-t>导出文件夹</button></div>
+        <div id="exportResult"></div>
+      </div>
+      <div id="outputs"></div>
+    </div>
+  </aside>
+</main>
+<section id="monitor" class="br" hidden>
+  <div class="row"><strong class="small" data-t>系统监视</strong><span class="grow"></span>
+    <button type="button" class="small" id="monCorner" title="换一个角" data-t-title>⇄</button>
+    <button type="button" class="small" id="monDetail" data-t>占用详情</button>
+    <button type="button" class="small" id="monClose">×</button></div>
+  <div id="monBars"></div>
+  <div id="monProcs" class="small"></div>
+</section>
+<dialog id="settings">
+  <div class="row"><strong data-t>设置</strong><span class="grow"></span><button type="button" class="small" id="settingsClose" data-t>关闭</button></div>
+  <section>
+    <h2 data-t>语言</h2>
+    <div class="seg" id="langSeg"><button type="button" data-lang="zh">中文</button><button type="button" data-lang="en">English</button></div>
+  </section>
+  <section>
+    <h2 data-t>选择你的 AI 助手</h2>
+    <div class="aiBox">
+      <div class="tabs" id="aiTabs"></div>
+      <div id="aiPanel"></div>
+    </div>
+  </section>
+</dialog>
+<div id="toast" hidden></div>
+<script src="/static/i18n.js"></script>
+<script src="/static/app.js"></script>
+<script src="/static/extras.js"></script>
+</body>
+</html>
